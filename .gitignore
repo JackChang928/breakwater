@@ -1,0 +1,7 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+.local-webkit/
+.ruff_cache/
+breakwater-web.zip

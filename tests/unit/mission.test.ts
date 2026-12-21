@@ -1,0 +1,67 @@
+import { it, expect } from "vitest";
+import { play } from "../pilot";
+import { Game, input } from "../../src/sim/game";
+import { exit, data } from "../../src/sim/config";
+it.each([false, true])("complete with core %s", (boss) => {
+	const g = play(boss);
+	expect(g.result).toBe("成功");
+	expect(g.mission.core).toBe(boss);
+});
+it("required data, interruption, timeout, death, salvage", () => {
+	const g = new Game();
+	g.ai = false;
+	const walk = (n: number, k = "") => {
+		for (let i = 0; i < n; i++) g.tick({ ...input(), keys: new Set([k]) });
+	};
+	Object.assign(g.p, exit);
+	walk(320);
+	expect(g.result).toBe("");
+	Object.assign(g.p, data);
+	walk(89, "use");
+	expect(g.mission.hasData).toBe(false);
+	walk(1, "use");
+	Object.assign(g.p, exit);
+	walk(299);
+	expect(g.result).toBe("");
+	g.mission.lastHit = g.t + 1 / 60;
+	walk(1);
+	expect(g.mission.extraction).toBe(0);
+	walk(150);
+	g.p.x -= 10;
+	walk(1);
+	expect(g.mission.extraction).toBe(0);
+	g.frame = 43199;
+	walk(1);
+	expect(g.result).toBe("失敗");
+	const b = new Game();
+	b.p.hp = 0;
+	b.tick(input());
+	expect(b.result).toBe("失敗");
+});
+it("destroyed patrol drops collectible parts once", () => {
+	const g = new Game();
+	g.ai = false;
+	const e = g.units[3];
+	Object.assign(g.p, { x: e.x, z: e.z + 4 });
+	g.p.target = 3;
+	e.hp = 1;
+	g.launch(g.p, false);
+	for (let i = 0; i < 190; i++) g.tick({ ...input(), keys: new Set(["use"]) });
+	expect(g.mission.count).toBe(1);
+	expect(g.mission.value).toBe(250);
+	expect(g.mission.hasData).toBe(false);
+});
+it("damage on the last tick interrupts extraction", () => {
+	const g = new Game();
+	g.ai = false;
+	Object.assign(g.p, exit);
+	g.mission.items[0].taken = true;
+	for (let i = 0; i < 299; i++) g.tick(input());
+	const shooter = g.units[3];
+	Object.assign(shooter, { ...exit, z: exit.z - 2, target: 0 });
+	g.launch(shooter, false);
+	g.tick(input());
+	expect(g.p.hp).toBeLessThan(900);
+	expect(g.mission.extraction).toBe(0);
+	expect(g.result).toBe("");
+});

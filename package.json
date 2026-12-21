@@ -1,0 +1,32 @@
+{
+	"name": "breakwater",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "vite",
+		"build": "vite build --base=./",
+		"preview": "vite preview",
+		"typecheck": "tsc --noEmit",
+		"lint": "biome lint src tests scripts",
+		"test": "vitest run tests/unit",
+		"test:e2e": "playwright test",
+		"assets": "node scripts/assets.mjs",
+		"profile": "node scripts/profile.mjs",
+		"record": "node scripts/profile.mjs --video",
+		"blender": "blender --background --factory-startup --python-exit-code 1 --python scripts/build_assets.py",
+		"poses": "node scripts/poses.mjs"
+	},
+	"dependencies": {
+		"three": "0.187.0"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.11",
+		"@playwright/test": "1.57.0",
+		"@types/node": "24.10.0",
+		"@types/three": "0.187.0",
+		"sharp": "0.35.6",
+		"typescript": "5.9.3",
+		"vite": "7.3.8",
+		"vitest": "4.1.12"
+	}
+}
